@@ -1,13 +1,39 @@
 # Patient Drug Satisfaction Prediction
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-1.3%2B-F7931E?logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
+[![LightGBM](https://img.shields.io/badge/LightGBM-4.0%2B-9ACD32)](https://lightgbm.readthedocs.io/)
+[![pandas](https://img.shields.io/badge/pandas-2.0%2B-150458?logo=pandas&logoColor=white)](https://pandas.pydata.org/)
+[![Google Colab](https://img.shields.io/badge/Google%20Colab-Notebooks-F9AB00?logo=googlecolab&logoColor=white)](https://colab.research.google.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-10B981.svg)](LICENSE)
+
+![Model 1](https://img.shields.io/badge/Model%201-LinearSVC-blue)
+![Model 2](https://img.shields.io/badge/Model%202-LightGBM-green)
+![Model 3](https://img.shields.io/badge/Model%203-MLP-orange)
 
 Predicting whether a patient is **Satisfied** or **Dissatisfied** with a medication from their written review, using TF-IDF text features and three machine learning models: **LinearSVC**, **LightGBM** and **MLP**.
 
 ---
 
-## Problem Statement
+## Introduction & Problem Statement
 
-Online drug reviews contain valuable information about how patients experience a medication, including effectiveness and side effects. Reading thousands of reviews manually is not practical, so this project builds a text classification system that automatically identifies dissatisfied patients. Detecting **Dissatisfied** reviews is especially important because they often describe side effects or treatment failure.
+Online drug-review platforms such as Drugs.com and WebMD have become a large source of patient-generated information, where patients describe perceived effectiveness, side effects and overall satisfaction with their medications. Randomised controlled trials (RCTs) remain the standard for evaluating drug efficacy and safety, but they are conducted in selected populations, under controlled conditions and over limited periods. Patient reviews can therefore **complement conventional evidence** by documenting medication experiences in real-world use (Dong et al., 2025). Online patient medication reviews have also been shown to correlate moderately with a validated treatment-satisfaction questionnaire (Kim et al., 2025).
 
+However, turning these reviews into a reliable satisfaction prediction is difficult in practice:
+
+1. **Unstructured and noisy text:** each review pairs a numerical rating with free text that varies in length, detail and language, and contains HTML symbols and negations (*"not effective"*, *"no side effects"*).
+2. **Class imbalance:** ratings are skewed towards satisfaction (`69.9%` Satisfied vs `30.1%` Dissatisfied), so models tend to favour the majority class.
+3. **Missing dissatisfied patients is costly:** dissatisfied reviews often describe adverse reactions or treatment failure, so **Dissatisfied recall** matters as much as overall accuracy.
+4. **Risk of target leakage:** the satisfaction label is derived from `rating`, so rating must never be used as an input feature.
+
+**Objectives:**
+
+- Preprocess the `drugsComTest_raw.csv` dataset and represent reviews with TF-IDF (unigrams + bigrams)
+- Handle class imbalance with **random undersampling** and evaluate on a stratified `70/30` split
+- Train and tune **LinearSVC**, **LightGBM** and **MLP** using **10-fold cross-validation**
+- Compare models using accuracy, F1, Dissatisfied recall, ROC-AUC and learning curves to select the best model
+
+> [!NOTE]
+> This system predicts the satisfaction that patients **express** in their reviews. It does not establish or rank the clinical effectiveness or safety of any medication.
 ---
 
 ## Project Workflow
@@ -62,7 +88,15 @@ The original data was imbalanced (**69.9% Satisfied vs 30.1% Dissatisfied**), wh
 - TF-IDF is fitted **only on the training data** to prevent data leakage
 
 ---
+## Model Selection (Literature Review)
 
+| Model | Approach | Justification |
+|---|---|---|
+| **LinearSVC** | Linear Support Vector Machine | Garg (2021) reported up to 93% accuracy with LinearSVC + TF-IDF on Drugs.com reviews, outperforming Decision Tree, Random Forest and Naïve Bayes. It finds a maximum-margin hyperplane in high-dimensional sparse feature spaces. |
+| **LightGBM** | Tree-based gradient boosting | Balakrishnan & Sobya (2024) found LightGBM performed strongly on UCI drug review data with TF-IDF features. Leaf-wise tree growth and histogram-based splitting capture non-linear patterns efficiently. |
+| **MLP** | Feedforward neural network | Vijayaraghavan & Basu (2020) studied MLP alongside Naïve Bayes, Logistic Regression and SVM on UCI drug reviews (Birth Control, Depression, Pain), providing a neural network perspective. |
+
+---
 ## Model 1: LinearSVC
 
 - **Tuning:** `RandomizedSearchCV` with **10-fold cross-validation**, weighted F1 scoring
@@ -93,7 +127,27 @@ The original data was imbalanced (**69.9% Satisfied vs 30.1% Dissatisfied**), wh
 ## Model 3: MLP
 
 *Coming soon.*
+## Experiment History: Why We Changed the Approach
 
+Our **first experiment** (imbalanced data, 3-fold CV) achieved high accuracy, but the models were biased toward the Satisfied majority class:
+
+| Model (Experiment 1) | Accuracy | Weighted F1 | ROC-AUC | Dissatisfied Recall |
+|---|---|---|---|---|
+| LinearSVC | 84.22% | 83.63% | 0.9062 | **63.30%** |
+| LightGBM | 82.03% | 82.46% | 0.8985 | 80.71% |
+| MLP | 84.49% | 84.06% | 0.9081 | **65.92%** |
+
+LinearSVC and MLP **missed over one-third of dissatisfied reviews**, which is risky when these reviews may describe adverse drug reactions. In the **second experiment**, we applied **random undersampling** and increased tuning to **10-fold cross-validation**:
+
+| LinearSVC | Experiment 1 | Experiment 2 |
+|---|---|---|
+| Accuracy | 84.22% | 82.08% |
+| Dissatisfied Recall | 63.30% | **82.21%** |
+| Dissatisfied F1 | 0.71 | **0.82** |
+
+Overall accuracy dropped slightly, but the model now performs **equally well on both classes**.
+
+---
 ## Model Comparison
 
 *Coming soon.*
@@ -129,10 +183,32 @@ Required libraries are listed in [`requirements.txt`](requirements.txt).
 
 ---
 
+## Limitations & Future Work
+
+- **TF-IDF lacks context:** it cannot fully understand phrasing like *"not bad"* or sarcasm. Future work could use transformer models such as BioBERT or ClinicalBERT.
+- **Undersampling discards data:** 21,352 Satisfied reviews were removed. Alternatives such as SMOTE or class weighting could keep all data.
+- **Balanced test set:** the 50/50 test set evaluates both classes fairly but does not reflect the real-world 70/30 distribution.
+- **Limited vocabulary:** capping TF-IDF at 5,000 features may drop rare drug names and medical terms.
+
+---
+
 ## Team Members
 
-| Name | Role |
-|---|---|
-| [Maskartina ] | Preprocessing, EDA, Undersampling, LinearSVC |
-| [Member 2] | LightGBM |
-| [Member 3] | MLP |
+| Name | Matric No. | Role |
+|---|---|---|
+| Maskartina binti Muhammad Rizal | 307558 | Preprocessing, EDA, Undersampling, LinearSVC, GitHub |
+| Siti Syazwana binti Musnaruzimi | 306769 | [Role] |
+| Farah Aufa binti Abd Razak | 306967 | [Role] |
+
+**Lecturer:** Prof. Madya Dr. Farzana binti Kabir Ahmad
+
+---
+
+## References
+
+- Balakrishnan, S., & D, S. (2024). Leveraging text mining for drug recommendation system. *International Journal of Engineering Trends and Technology, 72*(10), 140–148. https://doi.org/10.14445/22315381/ijett-v72i10p114
+- Dong, F., Guo, W., Liu, J., Patterson, T. A., & Hong, H. (2025). Pharmacovigilance in the digital age: Gaining insight from social media data. *Experimental Biology and Medicine, 250*, 10555. https://doi.org/10.3389/ebm.2025.10555
+- Garg, S. (2021). Drug recommendation system based on sentiment analysis of drug reviews using machine learning.
+- Gräßer, F., Kallumadi, S., Malberg, H., & Zaunseder, S. (2018). Aspect-based sentiment analysis of drug reviews applying cross-domain and cross-data learning. *Proceedings of the 2018 International Conference on Digital Health*, 121–125. https://doi.org/10.1145/3194658.3194677
+- Kim, D. H., Yang, T., Noh, Y., & Hong, S. H. (2025). Validity of online patient medication reviews and ratings (PMRRs) for treatment satisfaction with medication therapy among older adults with antihypertensive medications. *Healthcare, 13*(22), 2918. https://doi.org/10.3390/healthcare13222918
+- Vijayaraghavan, S., & Basu, D. (2020). Sentiment analysis in drug reviews using supervised machine learning algorithms.
