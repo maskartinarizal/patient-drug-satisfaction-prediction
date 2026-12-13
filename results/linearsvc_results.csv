@@ -1,0 +1,2 @@
+Model,Best Params,CV F1 (10-fold),Accuracy,Precision,Recall,F1-Score,Dissatisfied Recall,ROC-AUC
+Tuned LinearSVC,"{'classifier__class_weight': None, 'classifier__C': 0.1}",0.8182,0.8208,0.8208,0.8208,0.8208,0.8221,0.903
