@@ -2,6 +2,8 @@
 
 **Source:** Drug Review Dataset (Drugs.com), UCI Machine Learning Repository / Kaggle — file used: `drugsComTest_raw.csv`
 
+**Link:** https://www.kaggle.com/datasets/jessicali9530/kuc-hackathon-winter-2018
+
 **Size:** 53,766 patient reviews
 
 | Column | Description |
