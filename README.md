@@ -1,4 +1,5 @@
 # Patient Drug Satisfaction Prediction
+
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.3%2B-F7931E?logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
 [![LightGBM](https://img.shields.io/badge/LightGBM-4.0%2B-9ACD32)](https://lightgbm.readthedocs.io/)
@@ -11,6 +12,11 @@
 ![Model 3](https://img.shields.io/badge/Model%203-MLP-orange)
 
 Predicting whether a patient is **Satisfied** or **Dissatisfied** with a medication from their written review, using TF-IDF text features and three machine learning models: **LinearSVC**, **LightGBM** and **MLP**.
+
+**Course:** STINK3024 Machine Learning (A) · Assignment 2: Model Development · Semester A261 (2026/2027)
+
+> [!TIP]
+> **Key Results (LinearSVC):** 82.08% accuracy · 0.903 ROC-AUC · Dissatisfied recall improved from **63% → 82%** after undersampling
 
 ---
 
@@ -34,6 +40,7 @@ However, turning these reviews into a reliable satisfaction prediction is diffic
 
 > [!NOTE]
 > This system predicts the satisfaction that patients **express** in their reviews. It does not establish or rank the clinical effectiveness or safety of any medication.
+
 ---
 
 ## Project Workflow
@@ -56,6 +63,8 @@ flowchart LR
 4. **Model Training (`04`–`06`):** Train LinearSVC, LightGBM and MLP, each tuned with `RandomizedSearchCV` using **10-fold cross-validation**.
 5. **Model Comparison (`07`):** Compare all models on the same `9,725` test reviews using Accuracy, F1, Dissatisfied Recall, ROC-AUC curves and learning curves to select the best model.
 
+---
+
 ## Dataset
 
 - **Source:** Drug Review Dataset (Drugs.com), file `drugsComTest_raw.csv`
@@ -63,6 +72,16 @@ flowchart LR
 - **Target:** `satisfaction_label` — Satisfied (1) if rating ≥ 6, Dissatisfied (0) if rating < 6
 
 More details in [`data/README.md`](data/README.md).
+
+---
+
+## Key EDA Findings
+
+- **Ratings are polarised:** most reviews are either 10 or 1 (mean `6.98`, median `8`)
+- **Imbalanced target:** `69.9%` Satisfied vs `30.1%` Dissatisfied
+- **Birth Control dominates** with `9,648` reviews, followed by Depression (`3,095`) and Pain (`2,100`)
+- **Review length does not predict rating** (`r = 0.03`), so the *words used* matter more than *how much* is written
+- **Words that separate the two classes:** satisfied patients write *"works"*, *"great"*, *"no effects"*, while dissatisfied patients write *"not"*, *"worse"*, *"bleeding"*, *"not recommend"*. This is why bigrams and keeping negation words are important.
 
 ---
 
@@ -88,6 +107,7 @@ The original data was imbalanced (**69.9% Satisfied vs 30.1% Dissatisfied**), wh
 - TF-IDF is fitted **only on the training data** to prevent data leakage
 
 ---
+
 ## Model Selection (Literature Review)
 
 | Model | Approach | Justification |
@@ -97,6 +117,7 @@ The original data was imbalanced (**69.9% Satisfied vs 30.1% Dissatisfied**), wh
 | **MLP** | Feedforward neural network | Vijayaraghavan & Basu (2020) studied MLP alongside Naïve Bayes, Logistic Regression and SVM on UCI drug reviews (Birth Control, Depression, Pain), providing a neural network perspective. |
 
 ---
+
 ## Model 1: LinearSVC
 
 - **Tuning:** `RandomizedSearchCV` with **10-fold cross-validation**, weighted F1 scoring
@@ -112,11 +133,16 @@ The original data was imbalanced (**69.9% Satisfied vs 30.1% Dissatisfied**), wh
 | ROC-AUC | – | **0.903** |
 
 **Key insights:**
+
 - After undersampling, the model is **no longer biased**: precision, recall and F1 are 0.82 for both classes
 - Dissatisfied recall improved from **63% (before undersampling) to 82%**
 - CV F1 (81.82%) is close to test F1 (82.08%), showing **no overfitting**
 
-![Tuned LinearSVC confusion matrix](assets/figures/04_linearsvc_tuned_confusion_matrix.png)
+<p align="center">
+  <img src="assets/figures/04_linearsvc_baseline_confusion_matrix.png" width="45%" alt="Baseline LinearSVC" />
+  <img src="assets/figures/04_linearsvc_tuned_confusion_matrix.png" width="45%" alt="Tuned LinearSVC" />
+</p>
+<p align="center"><i>Left: Baseline · Right: Tuned</i></p>
 
 ---
 
@@ -124,9 +150,14 @@ The original data was imbalanced (**69.9% Satisfied vs 30.1% Dissatisfied**), wh
 
 *Coming soon.*
 
+---
+
 ## Model 3: MLP
 
 *Coming soon.*
+
+---
+
 ## Experiment History: Why We Changed the Approach
 
 Our **first experiment** (imbalanced data, 3-fold CV) achieved high accuracy, but the models were biased toward the Satisfied majority class:
@@ -148,13 +179,12 @@ LinearSVC and MLP **missed over one-third of dissatisfied reviews**, which is ri
 Overall accuracy dropped slightly, but the model now performs **equally well on both classes**.
 
 ---
+
 ## Model Comparison
 
 *Coming soon.*
 
 ---
-
-## Repository Structure
 
 ## Notebooks
 
@@ -170,13 +200,24 @@ Overall accuracy dropped slightly, but the model now performs **equally well on 
 
 ---
 
+## Repository Structure
+
+```text
+notebooks/       Jupyter notebooks 01–07 (run in order)
+data/            Dataset information
+results/         Evaluation metrics (CSV)
+assets/figures/  Charts and confusion matrices
+```
+
+---
+
 ## How to Run
 
 1. Download `drugsComTest_raw.csv` from the dataset source
 2. Open the notebooks in **Google Colab** in order (01 → 07)
 3. Upload the files each notebook asks for:
    - **01:** `drugsComTest_raw.csv`
-   - **02, 03:**`patient_drug_satisfaction_processed.csv` (from 01)
+   - **02, 03:** `patient_drug_satisfaction_processed.csv` (from 01)
    - **04–06:** `train_data.csv` and `test_data.csv` (from 03)
 
 Required libraries are listed in [`requirements.txt`](requirements.txt).
