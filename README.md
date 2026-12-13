@@ -12,18 +12,25 @@ Online drug reviews contain valuable information about how patients experience a
 
 ## Project Workflow
 
+## Project Workflow
+
 ```mermaid
 flowchart LR
-    A["Raw Reviews\n(53,766)"] --> B["01: Preprocessing\n& Feature Engineering"]
-    B --> C["02: EDA\n& Statistics"]
-    B --> D["03: Undersampling\n& 70/30 Split"]
-    D --> M1["04: LinearSVC"]
-    D --> M2["05: LightGBM"]
-    D --> M3["06: MLP"]
-    M1 & M2 & M3 --> E["07: Model Comparison"]
+    A["Raw Reviews\n(53,766)"] --> B["01: Preprocessing\nText Cleaning + TF-IDF"]
+    B --> C["02: EDA\nStatistics & Charts"]
+    B --> D["03: Undersampling\n53,766 -> 32,414"]
+    D --> E["70/30 Stratified Split\nTrain 22,689 / Test 9,725"]
+    E --> M1["04: LinearSVC"]
+    E --> M2["05: LightGBM"]
+    E --> M3["06: MLP"]
+    M1 & M2 & M3 --> F["07: Model Comparison\nROC-AUC, Learning Curves\n& Best Model Selection"]
 ```
 
----
+1. **Preprocessing & Feature Engineering (`01`):** Handle missing conditions, remove duplicate IDs, clean review text (HTML, punctuation, lowercase), label reviews as Satisfied (rating ≥ 6) or Dissatisfied, and build TF-IDF features while keeping negation words like *"not"* and *"no"*.
+2. **Exploratory Data Analysis (`02`):** Summary statistics, rating and satisfaction distributions, top drugs and conditions, review length comparison, correlation analysis and the most important TF-IDF terms per class.
+3. **Undersampling & Split (`03`):** Fix the `70/30` class imbalance by randomly removing `21,352` Satisfied reviews, then perform a stratified `70/30` split with `random_state=42`. The same train and test files are used by every model.
+4. **Model Training (`04`–`06`):** Train LinearSVC, LightGBM and MLP, each tuned with `RandomizedSearchCV` using **10-fold cross-validation**.
+5. **Model Comparison (`07`):** Compare all models on the same `9,725` test reviews using Accuracy, F1, Dissatisfied Recall, ROC-AUC curves and learning curves to select the best model.
 
 ## Dataset
 
