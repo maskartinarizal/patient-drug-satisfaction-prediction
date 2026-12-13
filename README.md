@@ -160,29 +160,81 @@ The original data was imbalanced (**69.9% Satisfied vs 30.1% Dissatisfied**), wh
 
 ## Experiment History: Why We Changed the Approach
 
-Our **first experiment** (imbalanced data, 3-fold CV) achieved high accuracy, but the models were biased toward the Satisfied majority class:
+Our **first experiment** (Exp 1) used the original imbalanced data with 3-fold CV. It achieved high accuracy, but LinearSVC and MLP **missed over one-third of dissatisfied reviews**, which is risky when these reviews may describe adverse drug reactions. 
 
-| Model (Experiment 1) | Accuracy | Weighted F1 | ROC-AUC | Dissatisfied Recall |
-|---|---|---|---|---|
-| LinearSVC | 84.22% | 83.63% | 0.9062 | **63.30%** |
-| LightGBM | 82.03% | 82.46% | 0.8985 | 80.71% |
-| MLP | 84.49% | 84.06% | 0.9081 | **65.92%** |
+In the **second experiment** (Exp 2), we applied **random undersampling** and increased tuning to **10-fold cross-validation**.
 
-LinearSVC and MLP **missed over one-third of dissatisfied reviews**, which is risky when these reviews may describe adverse drug reactions. In the **second experiment**, we applied **random undersampling** and increased tuning to **10-fold cross-validation**:
+| Model | Experiment | Accuracy | Weighted F1 | ROC-AUC | Dissatisfied Recall | Dissatisfied F1 |
+|---|---|---|---|---|---|---|
+| LinearSVC | Exp 1 | 84.22% | 83.63% | 0.9062 | 63.30% | 0.71 |
+| | **Exp 2** | 82.08% | 82.08% | 0.903 | **82.21%** | **0.82** |
+| LightGBM | Exp 1 | 82.03% | 82.46% | 0.8985 | 80.71% | 0.73 |
+| | **Exp 2** | – | – | – | – | – |
+| MLP | Exp 1 | 84.49% | 84.06% | 0.9081 | 65.92% | 0.72 |
+| | **Exp 2** | – | – | – | – | – |
 
-| LinearSVC | Experiment 1 | Experiment 2 |
-|---|---|---|
-| Accuracy | 84.22% | 82.08% |
-| Dissatisfied Recall | 63.30% | **82.21%** |
-| Dissatisfied F1 | 0.71 | **0.82** |
+*Exp 1: imbalanced data, 3-fold CV, 16,130 test reviews · Exp 2: undersampled data, 10-fold CV, 9,725 test reviews*
 
-Overall accuracy dropped slightly, but the model now performs **equally well on both classes**.
+For LinearSVC, overall accuracy dropped slightly, but the model now performs **equally well on both classes**.
 
 ---
 
 ## Model Comparison
 
-*Coming soon.*
+All three tuned models are evaluated on the **same `9,725` balanced test reviews**.
+
+### Overall Metrics
+
+| Metric | Tuned LinearSVC | Tuned LightGBM | Tuned MLP | Best |
+|---|---|---|---|---|
+| Accuracy | 82.08% | – | – | – |
+| Precision (weighted) | 82.08% | – | – | – |
+| Recall (weighted) | 82.08% | – | – | – |
+| F1-Score (weighted) | 82.08% | – | – | – |
+| CV F1 (10-fold) | 81.82% | – | – | – |
+| Dissatisfied Recall | 82.21% | – | – | – |
+| ROC-AUC | 0.903 | – | – | – |
+
+<!-- ![Comparative performance bar chart](assets/figures/07_comparison_bar_chart.png) -->
+*Comparison bar chart coming soon.*
+
+### Confusion Matrices
+
+<!-- ![Side-by-side confusion matrices](assets/figures/07_confusion_matrices.png) -->
+*Side-by-side confusion matrices coming soon.*
+
+### ROC Curves
+
+<!-- ![ROC curves](assets/figures/07_roc_curves.png) -->
+*ROC curves coming soon.* A curve closer to the top-left corner indicates a better trade-off between sensitivity and specificity. The dashed diagonal line represents random guessing (AUC = 0.5).
+
+### Learning Curves
+
+<!-- ![Learning curves](assets/figures/07_learning_curves.png) -->
+*Learning curves coming soon.* The gap between training and validation scores shows how much each model overfits.
+
+| Model | Train F1 | Validation F1 | Gap |
+|---|---|---|---|
+| Tuned LinearSVC | – | – | – |
+| Tuned LightGBM | – | – | – |
+| Tuned MLP | – | – | – |
+
+### Best Model Selection (Multi-Criteria Decision Matrix)
+
+Each model is scored on four criteria, normalised to 0–1 and weighted:
+
+`Composite = 100 × [0.35 × F1 + 0.35 × Dissatisfied Recall + 0.15 × ROC-AUC + 0.15 × Stability]`
+
+where **Stability = 1 − (Train F1 − Validation F1)**.
+
+| Model | F1 | Dissatisfied Recall | ROC-AUC | Stability | Composite Score | Rank |
+|---|---|---|---|---|---|---|
+| Tuned LinearSVC | – | – | – | – | – | – |
+| Tuned LightGBM | – | – | – | – | – | – |
+| Tuned MLP | – | – | – | – | – | – |
+
+> [!IMPORTANT]
+> **Best model:** *to be confirmed after all models are trained.*
 
 ---
 
