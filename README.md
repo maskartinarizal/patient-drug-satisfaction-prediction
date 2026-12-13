@@ -13,7 +13,7 @@
 
 Predicting whether a patient is **Satisfied** or **Dissatisfied** with a medication from their written review, using TF-IDF text features and three machine learning models: **LinearSVC**, **LightGBM** and **MLP**.
 
-**Course:** STINK3024 Machine Learning (A) · Assignment 2: Model Development · Semester A261 (2026/2027)
+**Course:** STINK3024 Machine Learning 
 
 > [!TIP]
 > **Key Results (LinearSVC):** 82.08% accuracy · 0.903 ROC-AUC · Dissatisfied recall improved from **63% → 82%** after undersampling
