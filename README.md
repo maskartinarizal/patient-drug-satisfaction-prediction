@@ -12,8 +12,6 @@ Online drug reviews contain valuable information about how patients experience a
 
 ## Project Workflow
 
-## Project Workflow
-
 ```mermaid
 flowchart LR
     A["Raw Reviews\n(53,766)"] --> B["01: Preprocessing\nText Cleaning + TF-IDF"]
@@ -104,12 +102,17 @@ The original data was imbalanced (**69.9% Satisfied vs 30.1% Dissatisfied**), wh
 
 ## Repository Structure
 
-```text
-notebooks/       Jupyter notebooks 01–07 (run in order)
-data/            Dataset information
-results/         Evaluation metrics (CSV)
-assets/figures/  Charts and confusion matrices
-```
+## Notebooks
+
+| # | Notebook | Description | Colab |
+|---|---|---|---|
+| `01` | [`01_Data_Preprocessing_and_Feature_Engineering.ipynb`](notebooks/01_Data_Preprocessing_and_Feature_Engineering.ipynb) | Text cleaning, satisfaction labels, feature engineering & TF-IDF | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/maskartinarizal/patient-drug-satisfaction-prediction/blob/main/notebooks/01_Data_Preprocessing_and_Feature_Engineering.ipynb) |
+| `02` | [`02_EDA_and_Statistics.ipynb`](notebooks/02_EDA_and_Statistics.ipynb) | Summary statistics, charts, correlation & TF-IDF term analysis | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/maskartinarizal/patient-drug-satisfaction-prediction/blob/main/notebooks/02_EDA_and_Statistics.ipynb) |
+| `03` | [`03_Undersampling_and_Split.ipynb`](notebooks/03_Undersampling_and_Split.ipynb) | Random undersampling (`53,766 -> 32,414`) & stratified `70/30` split | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/maskartinarizal/patient-drug-satisfaction-prediction/blob/main/notebooks/03_Undersampling_and_Split.ipynb) |
+| `04` | [`04_LinearSVC.ipynb`](notebooks/04_LinearSVC.ipynb) | Baseline + tuned LinearSVC (`10-fold CV`) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/maskartinarizal/patient-drug-satisfaction-prediction/blob/main/notebooks/04_LinearSVC.ipynb) |
+| `05` | `05_LightGBM.ipynb` | Baseline + tuned LightGBM (`10-fold CV`) | *Coming soon* |
+| `06` | `06_MLP.ipynb` | Baseline + tuned MLP (`10-fold CV`) | *Coming soon* |
+| `07` | `07_Model_Comparison.ipynb` | Metrics table, ROC curves, learning curves & best model selection | *Coming soon* |
 
 ---
 
