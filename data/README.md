@@ -1,6 +1,6 @@
 # Dataset
 
-**Source:** Drug Review Dataset (Drugs.com), UCI Machine Learning Repository / Kaggle
+**Source:** Drug Review Dataset (Drugs.com), UCI Machine Learning Repository / Kaggle — file used: `drugsComTest_raw.csv`
 
 **Size:** 53,766 patient reviews
 
