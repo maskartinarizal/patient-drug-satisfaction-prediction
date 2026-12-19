@@ -8,6 +8,6 @@ Run in order:
 | 02 | EDA_and_Statistics | Statistics, charts, correlation |
 | 03 | Undersampling_and_Split | Balance classes, 70/30 split |
 | 04 | LinearSVC | Model 1 |
-| 05 | LightGBM | Model 2 (coming soon) |
-| 06 | MLP | Model 3 (coming soon) |
-| 07 | Model_Comparison | Final comparison (coming soon) |
+| 05 | LightGBM | Model 2 |
+| 06 | MLP | Model 3 |
+| 07 | Model_Comparison | Metrics, ROC curves, learning curves, MCDM |
