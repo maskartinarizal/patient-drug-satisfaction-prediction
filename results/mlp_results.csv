@@ -1,0 +1,2 @@
+Model,Best Params,CV F1 (10-fold),Accuracy,Precision,Recall,F1-Score,Dissatisfied Recall,ROC-AUC
+Tuned MLP,"{'classifier__learning_rate_init': 0.001, 'classifier__hidden_layer_sizes': (50,), 'classifier__alpha': 0.001, 'classifier__activation': 'tanh'}",0.8169,0.8207,0.8215,0.8207,0.8206,0.796,0.9029

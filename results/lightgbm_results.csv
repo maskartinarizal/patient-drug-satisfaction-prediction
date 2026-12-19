@@ -1,0 +1,2 @@
+Model,Best Params,CV F1 (10-fold),Accuracy,Precision,Recall,F1-Score,Dissatisfied Recall,ROC-AUC
+Tuned LightGBM,"{'classifier__num_leaves': 15, 'classifier__n_estimators': 300, 'classifier__max_depth': -1, 'classifier__learning_rate': 0.1, 'classifier__class_weight': 'balanced'}",0.811,0.8183,0.8184,0.8183,0.8183,0.8254,0.8995
