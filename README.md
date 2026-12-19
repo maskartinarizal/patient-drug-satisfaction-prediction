@@ -16,7 +16,7 @@ Predicting whether a patient is **Satisfied** or **Dissatisfied** with a medicat
 **Course:** STINK3024 Machine Learning 
 
 > [!TIP]
-> **Key Results (LinearSVC):** 82.08% accuracy · 0.903 ROC-AUC · Dissatisfied recall improved from **63% → 82%** after undersampling
+> **Best model: Tuned LinearSVC** · 82.08% accuracy · 0.903 ROC-AUC · 82.21% Dissatisfied recall · ranked 1st of 3 models (MCDM score 96.08 / 100). Undersampling raised its Dissatisfied recall from **63% → 82%**.
 
 ---
 
@@ -148,34 +148,78 @@ The original data was imbalanced (**69.9% Satisfied vs 30.1% Dissatisfied**), wh
 
 ## Model 2: LightGBM
 
-*Coming soon.*
+- **Tuning:** `RandomizedSearchCV` with **10-fold cross-validation**, weighted F1 scoring
+- **Search space:** `n_estimators` = 100 / 200 / 300, `learning_rate` = 0.05 / 0.1, `num_leaves` = 15 / 31, `max_depth` = −1 / 10, `class_weight` = None / balanced
+- **Best parameters:** `n_estimators = 300`, `learning_rate = 0.1`, `num_leaves = 15`, `max_depth = -1`, `class_weight = balanced`
+
+| Metric | Baseline | Tuned |
+|---|---|---|
+| Accuracy | **82.71%** | 81.83% |
+| F1-Score | **82.71%** | 81.83% |
+| CV F1 (10-fold) | – | 81.10% |
+| Dissatisfied Recall | 83% | **82.54%** |
+| ROC-AUC | – | 0.8995 |
+
+**Key insights:**
+
+- LightGBM achieved the **highest Dissatisfied recall** of all tuned models (82.54%), detecting 4,014 of 4,863 dissatisfied reviews
+- The **baseline outperformed the tuned model** (82.71% vs 81.83%): random search tried only 6 of the 48 combinations, and the setting with the best cross-validation score did not transfer best to the test set
+- It showed the **largest overfitting gap** (8.95%), as leaf-wise trees memorise small training sets
+
+<p align="center">
+  <img src="assets/figures/05_lightgbm_baseline_confusion_matrix.png" width="45%" alt="Baseline LightGBM" />
+  <img src="assets/figures/05_lightgbm_tuned_confusion_matrix.png" width="45%" alt="Tuned LightGBM" />
+</p>
+<p align="center"><i>Left: Baseline · Right: Tuned</i></p>
 
 ---
 
 ## Model 3: MLP
 
-*Coming soon.*
+- **Tuning:** `RandomizedSearchCV` with **10-fold cross-validation**, weighted F1 scoring
+- **Search space:** `hidden_layer_sizes` = (50,) / (100,) / (100, 50), `activation` = relu / tanh, `alpha` = 0.0001 / 0.001, `learning_rate_init` = 0.001 / 0.01
+- **Best parameters:** `hidden_layer_sizes = (50,)`, `activation = tanh`, `alpha = 0.001`, `learning_rate_init = 0.001`
+
+| Metric | Baseline | Tuned |
+|---|---|---|
+| Accuracy | 82.16% | 82.07% |
+| F1-Score | **82.16%** | 82.06% |
+| CV F1 (10-fold) | – | 81.69% |
+| Dissatisfied Recall | **83%** | 79.60% |
+| ROC-AUC | – | 0.9029 |
+
+**Key insights:**
+
+- Tuned MLP is almost **tied with LinearSVC** on accuracy (82.07% vs 82.08%) and ROC-AUC (0.9029 vs 0.9030)
+- It has the **lowest Dissatisfied recall** (79.60%) but the highest Satisfied recall (85%), so it leans slightly toward the Satisfied class
+- The smallest network with the stronger L2 penalty was selected, showing that a simple architecture is enough for TF-IDF features
+
+<p align="center">
+  <img src="assets/figures/06_mlp_baseline_confusion_matrix.png" width="45%" alt="Baseline MLP" />
+  <img src="assets/figures/06_mlp_tuned_confusion_matrix.png" width="45%" alt="Tuned MLP" />
+</p>
+<p align="center"><i>Left: Baseline · Right: Tuned</i></p>
 
 ---
 
 ## Experiment History: Why We Changed the Approach
 
-Our **first experiment** (Exp 1) used the original imbalanced data with 3-fold CV. It achieved high accuracy, but LinearSVC and MLP **missed over one-third of dissatisfied reviews**, which is risky when these reviews may describe adverse drug reactions. 
+Our **first experiment** (Exp 1) used the original imbalanced data with 3-fold CV. It achieved high accuracy, but LinearSVC and MLP **missed over one-third of dissatisfied reviews**, which is risky when these reviews may describe adverse drug reactions.
 
 In the **second experiment** (Exp 2), we applied **random undersampling** and increased tuning to **10-fold cross-validation**.
 
 | Model | Experiment | Accuracy | Weighted F1 | ROC-AUC | Dissatisfied Recall | Dissatisfied F1 |
 |---|---|---|---|---|---|---|
 | LinearSVC | Exp 1 | 84.22% | 83.63% | 0.9062 | 63.30% | 0.71 |
-| | **Exp 2** | 82.08% | 82.08% | 0.903 | **82.21%** | **0.82** |
+| | **Exp 2** | 82.08% | 82.08% | 0.9030 | **82.21%** | **0.82** |
 | LightGBM | Exp 1 | 82.03% | 82.46% | 0.8985 | 80.71% | 0.73 |
-| | **Exp 2** | – | – | – | – | – |
+| | **Exp 2** | 81.83% | 81.83% | 0.8995 | **82.54%** | **0.82** |
 | MLP | Exp 1 | 84.49% | 84.06% | 0.9081 | 65.92% | 0.72 |
-| | **Exp 2** | – | – | – | – | – |
+| | **Exp 2** | 82.07% | 82.06% | 0.9029 | **79.60%** | **0.82** |
 
 *Exp 1: imbalanced data, 3-fold CV, 16,130 test reviews · Exp 2: undersampled data, 10-fold CV, 9,725 test reviews*
 
-For LinearSVC, overall accuracy dropped slightly, but the model now performs **equally well on both classes**.
+Overall accuracy dropped by about 0.2–2.4 percentage points, but all three models now perform **equally well on both classes** (F1 = 0.82 for each class). Dissatisfied recall rose from 63.30% to 82.21% for LinearSVC and from 65.92% to 79.60% for MLP. The best model also changed: MLP ranked first in Experiment 1, while LinearSVC ranks first in Experiment 2.
 
 ---
 
@@ -187,54 +231,66 @@ All three tuned models are evaluated on the **same `9,725` balanced test reviews
 
 | Metric | Tuned LinearSVC | Tuned LightGBM | Tuned MLP | Best |
 |---|---|---|---|---|
-| Accuracy | 82.08% | – | – | – |
-| Precision (weighted) | 82.08% | – | – | – |
-| Recall (weighted) | 82.08% | – | – | – |
-| F1-Score (weighted) | 82.08% | – | – | – |
-| CV F1 (10-fold) | 81.82% | – | – | – |
-| Dissatisfied Recall | 82.21% | – | – | – |
-| ROC-AUC | 0.903 | – | – | – |
+| Accuracy | **82.08%** | 81.83% | 82.07% | LinearSVC |
+| Precision (weighted) | 82.08% | 81.84% | **82.15%** | MLP |
+| Recall (weighted) | **82.08%** | 81.83% | 82.07% | LinearSVC |
+| F1-Score (weighted) | **82.08%** | 81.83% | 82.06% | LinearSVC |
+| CV F1 (10-fold) | **81.82%** | 81.10% | 81.69% | LinearSVC |
+| Dissatisfied Recall | 82.21% | **82.54%** | 79.60% | LightGBM |
+| ROC-AUC | **0.9030** | 0.8995 | 0.9029 | LinearSVC |
 
-<!-- ![Comparative performance bar chart](assets/figures/07_comparison_bar_chart.png) -->
-*Comparison bar chart coming soon.*
+The three models are **very close**: F1 differs by only 0.25 percentage points and ROC-AUC by 0.0035.
+
+![Comparative performance bar chart](assets/figures/07_comparison_bar_chart.png)
 
 ### Confusion Matrices
 
-<!-- ![Side-by-side confusion matrices](assets/figures/07_confusion_matrices.png) -->
-*Side-by-side confusion matrices coming soon.*
+![Side-by-side confusion matrices](assets/figures/07_confusion_matrices.png)
+
+| Model | Dissatisfied detected (of 4,863) | Dissatisfied missed | False Dissatisfied alarms |
+|---|---|---|---|
+| Tuned LinearSVC | 3,998 | 865 | 878 |
+| Tuned LightGBM | **4,014** | **849** | 918 |
+| Tuned MLP | 3,871 | 992 | **752** |
+
+LightGBM misses the fewest dissatisfied patients, MLP raises the fewest false alarms, and LinearSVC sits in between with the most balanced errors.
 
 ### ROC Curves
 
-<!-- ![ROC curves](assets/figures/07_roc_curves.png) -->
-*ROC curves coming soon.* A curve closer to the top-left corner indicates a better trade-off between sensitivity and specificity. The dashed diagonal line represents random guessing (AUC = 0.5).
+![ROC curves](assets/figures/07_roc_curves.png)
+
+All three curves lie far above the random baseline (AUC = 0.5). LinearSVC (0.9030) and MLP (0.9029) are practically identical, with LightGBM slightly lower (0.8995).
 
 ### Learning Curves
 
-<!-- ![Learning curves](assets/figures/07_learning_curves.png) -->
-*Learning curves coming soon.* The gap between training and validation scores shows how much each model overfits.
+![Learning curves](assets/figures/07_learning_curves.png)
 
-| Model | Train F1 | Validation F1 | Gap |
+Learning curves use 10-fold cross-validation on 4,084 to 20,420 training samples. The gap between training and validation F1 shows how much each model overfits.
+
+| Model | Train F1 | Validation F1 | Gap (at 20,420 samples) |
 |---|---|---|---|
-| Tuned LinearSVC | – | – | – |
-| Tuned LightGBM | – | – | – |
-| Tuned MLP | – | – | – |
+| Tuned LinearSVC | 0.8634 | 0.8183 | **4.50%** |
+| Tuned LightGBM | 0.9010 | 0.8115 | 8.95% |
+| Tuned MLP | 0.8681 | 0.8171 | 5.10% |
+
+LinearSVC generalises best. LightGBM starts with a very large gap (22.80% at 4,084 samples) that narrows as data grows but stays the widest.
 
 ### Best Model Selection (Multi-Criteria Decision Matrix)
 
-Each model is scored on four criteria, normalised to 0–1 and weighted:
+Each model is scored on four criteria, min-max normalised to 0–1 and weighted:
 
 `Composite = 100 × [0.35 × F1 + 0.35 × Dissatisfied Recall + 0.15 × ROC-AUC + 0.15 × Stability]`
 
 where **Stability = 1 − (Train F1 − Validation F1)**.
 
-| Model | F1 | Dissatisfied Recall | ROC-AUC | Stability | Composite Score | Rank |
+| Model | F1 | Dissatisfied Recall | ROC-AUC | Train–Val Gap | Composite Score | Rank |
 |---|---|---|---|---|---|---|
-| Tuned LinearSVC | – | – | – | – | – | – |
-| Tuned LightGBM | – | – | – | – | – | – |
-| Tuned MLP | – | – | – | – | – | – |
+| **Tuned LinearSVC** | 0.8208 | 0.8221 | 0.9030 | 4.50% | **96.08** | **1** |
+| Tuned MLP | 0.8206 | 0.7960 | 0.9029 | 5.10% | 59.37 | 2 |
+| Tuned LightGBM | 0.8183 | 0.8254 | 0.8995 | 8.95% | 35.00 | 3 |
 
 > [!IMPORTANT]
-> **Best model:** *to be confirmed after all models are trained.*
+> **Best model: Tuned LinearSVC.** It is best or tied-best on F1, ROC-AUC and stability, and second on Dissatisfied recall. It is also the fastest and most interpretable model. Because min-max scaling stretches small differences to the full 0–100 range, the scores should be read with the actual spread: the models differ by less than one percentage point on F1 and ROC-AUC. For screening where missing a dissatisfied patient matters most, **LightGBM** is the alternative (highest Dissatisfied recall).
 
 ---
 
@@ -246,9 +302,9 @@ where **Stability = 1 − (Train F1 − Validation F1)**.
 | `02` | [`02_EDA_and_Statistics.ipynb`](notebooks/02_EDA_and_Statistics.ipynb) | Summary statistics, charts, correlation & TF-IDF term analysis | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/maskartinarizal/patient-drug-satisfaction-prediction/blob/main/notebooks/02_EDA_and_Statistics.ipynb) |
 | `03` | [`03_Undersampling_and_Split.ipynb`](notebooks/03_Undersampling_and_Split.ipynb) | Random undersampling (`53,766 -> 32,414`) & stratified `70/30` split | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/maskartinarizal/patient-drug-satisfaction-prediction/blob/main/notebooks/03_Undersampling_and_Split.ipynb) |
 | `04` | [`04_LinearSVC.ipynb`](notebooks/04_LinearSVC.ipynb) | Baseline + tuned LinearSVC (`10-fold CV`) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/maskartinarizal/patient-drug-satisfaction-prediction/blob/main/notebooks/04_LinearSVC.ipynb) |
-| `05` | `05_LightGBM.ipynb` | Baseline + tuned LightGBM (`10-fold CV`) | *Coming soon* |
-| `06` | `06_MLP.ipynb` | Baseline + tuned MLP (`10-fold CV`) | *Coming soon* |
-| `07` | `07_Model_Comparison.ipynb` | Metrics table, ROC curves, learning curves & best model selection | *Coming soon* |
+| `05` | [`05_LightGBM.ipynb`](notebooks/05_LightGBM.ipynb) | Baseline + tuned LightGBM (`10-fold CV`) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/maskartinarizal/patient-drug-satisfaction-prediction/blob/main/notebooks/05_LightGBM.ipynb) |
+| `06` | [`06_MLP.ipynb`](notebooks/06_MLP.ipynb) | Baseline + tuned MLP (`10-fold CV`) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/maskartinarizal/patient-drug-satisfaction-prediction/blob/main/notebooks/06_MLP.ipynb) |
+| `07` | [`07_Model_Comparison.ipynb`](notebooks/07_Model_Comparison.ipynb) | Metrics table, ROC curves, learning curves & best model selection | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/maskartinarizal/patient-drug-satisfaction-prediction/blob/main/notebooks/07_Model_Comparison.ipynb) |
 
 ---
 
@@ -271,6 +327,7 @@ assets/figures/  Charts and confusion matrices
    - **01:** `drugsComTest_raw.csv`
    - **02, 03:** `patient_drug_satisfaction_processed.csv` (from 01)
    - **04–06:** `train_data.csv` and `test_data.csv` (from 03)
+   - **07:** `train_data.csv`, `test_data.csv` and the saved models `best_svc.pkl`, `best_lgbm.pkl`, `best_mlp.pkl` (from 04–06)
 
 Required libraries are listed in [`requirements.txt`](requirements.txt).
 
@@ -290,8 +347,8 @@ Required libraries are listed in [`requirements.txt`](requirements.txt).
 | Name | Matric No. | Role |
 |---|---|---|
 | Maskartina binti Muhammad Rizal | 307558 | Preprocessing, EDA, Undersampling, LinearSVC, GitHub |
-| Siti Syazwana binti Musnaruzimi | 306769 | [Role] |
-| Farah Aufa binti Abd Razak | 306967 | [Role] |
+| Siti Syazwana binti Musnaruzimi | 306769 | Model comparison, ROC curves, learning curves, MCDM |
+| Farah Aufa binti Abd Razak | 306967 | LightGBM and MLP training, tuning and evaluation |
 
 **Lecturer:** Prof. Madya Dr. Farzana binti Kabir Ahmad
 
